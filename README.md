@@ -360,6 +360,7 @@ ignored by git.
 | `DB_PORT` | `3306` | MySQL port. |
 | `DB_USERNAME` | `socialnetwork` | MySQL user. |
 | `DB_PASSWORD` | `socialnetwork` (dev/test) | MySQL password. **Required in production.** |
+| `DB_DEVELOPMENT_NAME` | `socialnetwork_development` | Development database name; lets tools such as `script/rehearse_upgrade` use a throwaway database. |
 | `DB_NAME` | `socialnetwork_production` | Production database name; Solid uses `<name>_cache`, `<name>_queue`, `<name>_cable`. |
 | `DATABASE_URL` | unset | Full connection URL for the primary database; overrides the settings above. |
 | `SECRET_KEY_BASE` | dev: auto-generated | **Required in production.** Generate with `bin/rails secret`. |
@@ -368,6 +369,7 @@ ignored by git.
 | `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` | unset | Turn on reCAPTCHA for new posts. Without them it is off. |
 | `FORCE_SSL` | `true` | Set to `false` to serve production over plain HTTP. |
 | `SOLID_QUEUE_IN_PUMA` | unset | Run background jobs inside Puma. |
+| `JOB_CONCURRENCY` | `1` | Number of Solid Queue worker processes (`config/queue.yml`). |
 | `SEED_DEMO_DATA` | unset | Set to `true` to allow `db:seed` in production. |
 | `RAILS_MAX_THREADS` | `3` (DB pool: `5`) | Puma threads per process; also sets the database connection pool. |
 | `WEB_CONCURRENCY` | unset | Number of Puma worker processes. |
@@ -588,6 +590,9 @@ spec/                 RSpec: models, policies, services, requests, admin,
 
 ## Contributing
 
+Contributions are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup,
+branch names, commit style, code style and tests. In short:
+
 1. Fork the repository and create a branch.
 2. Make your change, with tests.
 3. Run `bin/ci` (or at least `bin/rspec` and `bin/rubocop`). Keep coverage at 100%.
@@ -596,7 +601,12 @@ spec/                 RSpec: models, policies, services, requests, admin,
 If you change the UI, regenerate the screenshots with
 `node script/screenshots.js`.
 
+Please follow the [Code of Conduct](CODE_OF_CONDUCT.md), and report security
+problems privately as described in [SECURITY.md](SECURITY.md).
+
 ## Credits
 
 Built in 2017 by the DevStory / Coders Sanjal team as a final-year project, and
 modernised in 2026. See the git history for all contributors.
+
+Maintained by [Rajan Bhattarai](https://github.com/cdrrazan) (@cdrrazan).
