@@ -1,5 +1,29 @@
 # Changelog
 
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+DevStory has no tagged releases yet, so past entries are grouped by date; once
+releases are tagged they will follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Community and project files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+  `SECURITY.md`, issue forms, a pull request template and `CODEOWNERS`.
+- `.editorconfig` and `.gitattributes` for consistent formatting and line
+  endings.
+- YARD documentation on models, controllers, policies, services and jobs.
+- `CLAUDE.md` with the project's working rules for Claude Code.
+- `DB_DEVELOPMENT_NAME` and `JOB_CONCURRENCY` in the README's configuration
+  table.
+
+### Changed
+
+- CI also runs on pushes to `develop`; Dependabot groups minor and patch
+  updates and opens at most 5 pull requests per ecosystem.
+
 ## 2026-11: MySQL, schema upgrade and RSpec
 
 ### Database
