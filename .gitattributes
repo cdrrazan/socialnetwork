@@ -1,0 +1,13 @@
+# Normalise line endings to LF in the repository.
+* text=auto eol=lf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+
+# Generated files: collapse them in diffs and keep them out of language stats.
+db/schema.rb linguist-generated
+Gemfile.lock linguist-generated
