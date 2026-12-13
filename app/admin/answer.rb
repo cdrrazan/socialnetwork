@@ -1,3 +1,8 @@
+# Answers to questions, listed under the "Questions" menu.
+#
+# Index: linked question, author, body (truncated to 80 chars), created at.
+# Filters: body, created at.
+# Actions: index, show and delete only (no new or edit).
 ActiveAdmin.register Answer do
   menu parent: "Questions"
   actions :all, except: %i[new edit]

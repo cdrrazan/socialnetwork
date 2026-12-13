@@ -1,3 +1,9 @@
+# Member accounts.
+#
+# Index: username, email, admin flag, sign-in count, created at.
+# Filters: username, email, admin flag, created at.
+# Actions: index, show, edit and delete (no new); editing only toggles the
+# admin (site moderator) flag.
 ActiveAdmin.register User do
   menu priority: 2
   actions :all, except: :new

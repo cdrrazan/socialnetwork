@@ -1,3 +1,10 @@
+# Member posts, with moderation and publishing.
+#
+# Scopes: all (default), published, unpublished.
+# Index: title, author, state, created at.
+# Filters: title, body, state, created at.
+# Actions: full CRUD (title and body only), plus Publish on an unpublished
+# post's page and as a batch action.
 ActiveAdmin.register Post do
   menu priority: 3
   permit_params :title, :body
@@ -12,7 +19,8 @@ ActiveAdmin.register Post do
   filter :created_at
 
   # Posts written from the admin panel are drafted as "unpublished" and
-  # attributed to a member account matching the admin's email, if any.
+  # attributed to the member account matching the admin's email, falling
+  # back to the first member.
   before_build do |post|
     post.state ||= "unpublished"
     post.user ||= User.find_by(email: current_admin_user.email) || User.first
@@ -37,6 +45,8 @@ ActiveAdmin.register Post do
     id_column
     column :title
     column(:author) { |post| post.user.display_name }
+    # Rows from before the state column was added are NULL, which counts as
+    # published (see Post.published).
     column(:state) { |post| status_tag(post.state || "published") }
     column :created_at
     actions
