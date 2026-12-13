@@ -44,3 +44,7 @@
 
 # SimpleCov reports and RSpec state
 /coverage
+
+# Personal, uncommitted Claude Code overrides
+/CLAUDE.local.md
+/.claude/settings.local.json

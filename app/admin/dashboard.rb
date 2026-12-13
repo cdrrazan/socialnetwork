@@ -1,3 +1,5 @@
+# Admin landing page: member, post (and awaiting publication), question and
+# answer totals, plus the ten newest posts, sign-ups and questions.
 ActiveAdmin.register_page "Dashboard" do
   menu priority: 1, label: proc { I18n.t("active_admin.dashboard") }
 

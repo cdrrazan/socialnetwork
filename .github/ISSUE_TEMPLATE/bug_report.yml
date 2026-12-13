@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in DevStory doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Security problems go to SECURITY.md, not here.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected to see instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Sign in as a demo user
+        2. Open ...
+        3. Click ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Blog (posts, comments, votes, tags)
+        - Forum (questions, answers)
+        - People (profiles, following)
+        - Messages
+        - Activity feed
+        - Admin panel
+        - Setup, Docker or deployment
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Ruby and MySQL versions, browser, and whether you run it locally or in Docker.
+      placeholder: Ruby 4.0.6, MySQL 8.4, Chrome 140, Docker
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Error messages, log output or screenshots. Remove any secrets first.
+      render: shell

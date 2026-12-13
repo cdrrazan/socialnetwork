@@ -1,6 +1,9 @@
-# Looks for rows that break the app's data rules: missing required values,
-# references to rows that no longer exist, duplicate or invalid usernames,
-# self-follows, and counter caches that have drifted.
+# Finds rows that break the app's data rules.
+#
+# Checks for missing required values, references to rows that no longer
+# exist, missing, invalid or duplicate usernames, self-follows and
+# conversations with yourself, duplicate follows, unknown post states, and
+# counter caches that have drifted.
 #
 # It works both before and after the 2026 schema upgrade (checks for columns
 # that don't exist yet are skipped), so it can be run against an old 2017
@@ -13,14 +16,31 @@
 #
 # Run it from the command line with `bin/rails data:audit`.
 class DataAudit
+  # One kind of rule violation found by the audit.
+  #
+  # @!attribute [r] check
+  #   @return [Symbol] the check that found it, e.g. +:orphan+ or +:counter_drift+
+  # @!attribute [r] description
+  #   @return [String] human-readable summary of the problem
+  # @!attribute [r] count
+  #   @return [Integer] number of offending rows
+  # @!attribute [r] sample_ids
+  #   @return [Array<Integer>] up to {SAMPLE_SIZE} offending ids, lowest first
+  #     (empty for checks that can't point at single rows)
   Problem = Data.define(:check, :description, :count, :sample_ids) do
+    # Formats the problem as one report line.
+    #
+    # @return [String] e.g. "posts.user_id points to a missing user: 2 (e.g. ids 4, 9)"
     def to_s
       ids = sample_ids.any? ? " (e.g. ids #{sample_ids.join(", ")})" : ""
       "#{description}: #{count}#{ids}"
     end
   end
 
+  # Maximum number of offending ids listed per problem.
   SAMPLE_SIZE = 5
+
+  # table => columns that must not be NULL
 
   REQUIRED_COLUMNS = {
     "posts" => %w[title body user_id],
@@ -43,15 +63,24 @@ class DataAudit
     "personal_messages" => { "user_id" => "users", "conversation_id" => "conversations" }
   }.freeze
 
+  # Counter cache columns and the child rows they count.
   COUNTER_CACHES = [
     { table: "posts", column: "comments_count", child_table: "comments", foreign_key: "post_id" },
     { table: "questions", column: "answers_count", child_table: "answers", foreign_key: "question_id" }
   ].freeze
 
+  # @param connection [ActiveRecord::ConnectionAdapters::AbstractAdapter]
+  #   database to audit; defaults to the app's primary connection
   def initialize(connection: ActiveRecord::Base.connection)
     @connection = connection
   end
 
+  # Runs every check and returns what it found. The result is memoized, so
+  # build a new instance to audit again after fixing data.
+  #
+  # @return [Array<Problem>] one entry per failing check; empty when clean
+  # @example
+  #   DataAudit.new.problems.map(&:check) # => [:orphan, :counter_drift]
   def problems
     @problems ||= [
       *missing_required_values,
@@ -64,10 +93,20 @@ class DataAudit
     ]
   end
 
+  # Whether the audit found nothing.
+  #
+  # @return [Boolean] true when {#problems} is empty
   def clean?
     problems.empty?
   end
 
+  # Builds a plain-text report of every problem, one per line.
+  #
+  # @return [String] "No problems found." or a count followed by a bullet list
+  # @example
+  #   puts DataAudit.new.report
+  #   # Found 1 problem(s):
+  #   # - posts.comments_count out of date (fix with bin/rails data:reset_counters): 1 (e.g. ids 3)
   def report
     return "No problems found." if clean?
 
@@ -76,7 +115,11 @@ class DataAudit
   end
 
   # Recalculates the comment, answer and vote counter caches from the rows
-  # themselves. Returns the number of rows updated.
+  # themselves. Every post and question is rewritten, drifted or not.
+  #
+  # @return [Integer] number of posts and questions processed
+  # @example
+  #   DataAudit.reset_counters! # => 42
   def self.reset_counters!
     updated = 0
     Post.find_each do |post|

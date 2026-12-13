@@ -1,3 +1,8 @@
+# Admin panel accounts ("Admins" menu).
+#
+# Index: email, current sign-in time, sign-in count, created at.
+# Filters: email, current sign-in time, sign-in count, created at.
+# Actions: full CRUD; the form sets email and password.
 ActiveAdmin.register AdminUser do
   menu priority: 5, label: "Admins"
   permit_params :email, :password, :password_confirmation

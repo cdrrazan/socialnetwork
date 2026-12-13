@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [ main, master ]
+    branches: [ main, develop, master ]
 
 # mysql2 compiles against the MySQL client library, so every job that runs
 # `bundle install` needs libmysqlclient-dev.

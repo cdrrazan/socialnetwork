@@ -16,6 +16,7 @@ require "tf-idf-similarity"
 class PostRecommender
   include ActionView::Helpers::SanitizeHelper
 
+  # Lowercase words ignored when comparing posts.
   STOP_WORDS = Set.new(%w[
     a about above after again against all am an and any are as at be because
     been before being below between both but by can could did do does doing
@@ -28,11 +29,25 @@ class PostRecommender
     you your yours yourself yourselves
   ]).freeze
 
+  # @param post [Post] post to find neighbours for; it need not be saved
+  # @param scope [ActiveRecord::Relation<Post>] candidate posts to compare
+  #   against (published posts by default)
   def initialize(post, scope: Post.published)
     @post = post
     @scope = scope
   end
 
+  # Ranks the posts in the scope by how similar their body text is to the
+  # post's, ignoring HTML markup, case and stop words. The post itself and
+  # posts sharing no scored words with it are left out.
+  #
+  # @param limit [Integer] maximum number of posts to return
+  # @return [ActiveRecord::Relation<Post>] most similar first; empty
+  #   (+Post.none+) when the scope has no other posts
+  # @example
+  #   PostRecommender.new(post).similar(limit: 3)
+  #   # => [#<Post id: 7>, #<Post id: 2>]
+  #   PostRecommender.new(post, scope: Post.where(user: author)).similar
   def similar(limit: 5)
     corpus = @scope.where.not(id: @post.id).pluck(:id, :body)
     return Post.none if corpus.empty?
