@@ -1,3 +1,6 @@
+# A registered member of the network (Devise account).
+# Owns posts, comments, questions, answers and conversations; follows other
+# members through {Friendship} and votes on posts via acts_as_voter.
 class User < ApplicationRecord
   # Others available are: :confirmable, :lockable, :timeoutable and :omniauthable
   devise :database_authenticatable, :registerable,
@@ -38,6 +41,13 @@ class User < ApplicationRecord
 
   scope :alphabetical, -> { order(:username) }
 
+  # Case-insensitive (per the column collation) substring match on email or
+  # username; LIKE wildcards in +query+ are escaped.
+  #
+  # @param query [String, nil] text to look for
+  # @return [ActiveRecord::Relation<User>] every user when +query+ is blank
+  # @example
+  #   User.search("raj") # => users whose email or username contains "raj"
   def self.search(query)
     return all if query.blank?
 
@@ -45,19 +55,33 @@ class User < ApplicationRecord
     where("email LIKE :q OR username LIKE :q", q: pattern)
   end
 
+  # Whether this user follows +user+.
+  #
+  # @param user [User] the user who may be followed
+  # @return [Boolean]
   def following?(user)
     friendships.exists?(friend_id: user.id)
   end
 
+  # Name to show in the UI: the username, or the email when it is blank.
+  #
+  # @return [String]
   def display_name
     username.presence || email
   end
 
   # Attributes the ActiveAdmin filters may search on (Ransack allowlist).
+  #
+  # @param _auth_object [Object, nil] Ransack auth context (unused)
+  # @return [Array<String>] searchable column names
   def self.ransackable_attributes(_auth_object = nil)
     %w[id username email admin created_at]
   end
 
+  # Associations the ActiveAdmin filters may search through (Ransack allowlist).
+  #
+  # @param _auth_object [Object, nil] Ransack auth context (unused)
+  # @return [Array<String>] always empty: no association is searchable
   def self.ransackable_associations(_auth_object = nil)
     []
   end
@@ -70,6 +94,7 @@ class User < ApplicationRecord
     errors.add(:avatar, "must be an image") unless avatar.content_type.to_s.start_with?("image/")
   end
 
+  # Keeps +permalink+ as the lowercased username on every save.
   def assign_permalink
     self.permalink = username.downcase if username.present?
   end

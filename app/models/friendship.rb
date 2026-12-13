@@ -1,4 +1,5 @@
 # A one-directional "follow": +user+ follows +friend+.
+# A user can follow someone only once and can never follow themselves.
 class Friendship < ApplicationRecord
   belongs_to :user
   belongs_to :friend, class_name: "User"

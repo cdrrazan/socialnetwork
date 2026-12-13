@@ -1,3 +1,6 @@
+# A member's comment on a {Post}.
+# Keeps +posts.comments_count+ up to date through the counter cache; activity
+# entries are recorded manually via PublicActivity::Common.
 class Comment < ApplicationRecord
   include PublicActivity::Common
 
